@@ -1,7 +1,7 @@
 // الأقسام والمنتجات: عدّلها من هنا. img ممكن تبقى مسار صورة زي "images/pen.jpg"
 const baseCats=["أقلام","لانش بوكس","زمزميات","شنط مدرسية","مقالم","كشاكيل سلك","كشاكيل دبوس","أقلام ألوان"];
 const baseProducts=[
-  {name:"قلم جاف روتو",   cat:"أقلام",       price:5,   img:"images/roto-liquid.jpeg"},
+  {name:"قلم جاف روتو",   cat:"أقلام",       price:5,   img:"images/roto-liquid.jpeg", options:["اسود","احمر","ازرق"]},
   {name:"قلم جاف روتو رابيد",   cat:"أقلام",       price:10,   img:"images/roto-rapid.jpeg"},
   {name:"قلم جاف روتو جلاس",   cat:"أقلام",       price:5,   img:"images/roto-glase.jpeg"},
   {name:"قلم جاف روتو",   cat:"أقلام",       price:5,   img:"images/prghg1.png"},
@@ -26,18 +26,41 @@ function btn(text,fn,cls){const b=el("button",text,cls);b.type="button";b.onclic
 function save(){
   try{localStorage.setItem(KEY,JSON.stringify(mine));return true}catch(e){return false}
 }
+const chosen={};
+const keyOf=p=>p.options?(chosen[p.id]?p.id+"|"+chosen[p.id]:null):p.id;
+function findItem(key){
+  const [pid,opt]=key.split("|"),p=find(pid);
+  return {...p,name:p.name+(opt?" - "+opt:"")};
+}
+function optionSelect(p){
+  const sel=el("select",null,"opt"),ph=el("option","اختار اللون");
+  sel.setAttribute("aria-label","اختار اللون");ph.value="";sel.append(ph);
+  p.options.forEach(o=>{const op=el("option",o);op.value=o;sel.append(op)});
+  sel.value=chosen[p.id]||"";
+  sel.onchange=()=>{chosen[p.id]=sel.value;render()};
+  return sel;
+}
+function qtyControl(p){
+  const key=keyOf(p),q=key?(cart[key]||0):0;
+  if(!q)return btn("أضف للطلب",()=>{if(!key){toast("اختار اللون الأول");return}change(key,1)});
+  const box=el("span",null,"qty"),minus=btn("−",()=>change(key,-1),"ghost"),plus=btn("+",()=>change(key,1),"ghost");
+  minus.setAttribute("aria-label","قلّل "+p.name);plus.setAttribute("aria-label","زوّد "+p.name);
+  box.append(minus,el("span",q),plus);return box;
+}
+
 function productCard(p){
   const card=el("article",null,"item"),row=el("div",null,"row");
   let pic;
   if(p.img){pic=el("img",null,"pic");pic.src=p.img;pic.alt=p.name}else pic=el("div","من غير صورة","pic");
-  row.append(el("strong",p.price+" ج.م"),btn("أضف للطلب",()=>change(p.id,1)));
-  card.append(pic,el("h3",p.name),el("small",p.cat),row);
+  row.append(el("strong",p.price+" ج.م"),qtyControl(p));
+  card.append(pic,el("h3",p.name),el("small",p.cat),...(p.options?[optionSelect(p)]:[]),row);
   if(p.id.startsWith("u-"))card.append(btn("امسح المنتج",()=>{mine.products=mine.products.filter(x=>x.id!==p.id);delete cart[p.id];save();render();renderCart()},"ghost"));
   return card;
 }
 function render(){
   const q=norm($("search").value), inside=cat!==null||q!=="";
   $("title").textContent=q?"نتائج البحث":cat??"الأقسام";
+  document.body.classList.toggle("in-cat",cat!==null);
   $("back").hidden=!inside;$("cats").hidden=inside;$("grid").hidden=!inside;
   $("cats").replaceChildren(...cats().map(c=>{
     const b=btn(c,()=>{cat=c;$("pcat").value=c;render()});
@@ -83,11 +106,21 @@ $("addCat").onsubmit=e=>{
   e.target.reset();fillSelect();$("pcat").value=name;cat=null;render();
   $("saved").textContent=ok?"القسم اتضاف.":"القسم اتضاف بس ماتحفظش.";
 };
-function change(id,d){cart[id]=(cart[id]||0)+d;if(cart[id]<=0)delete cart[id];renderCart()}
+let toastTimer;
+function toast(text){
+  let t=$("toast");
+  if(!t){t=el("div",null,"toast");t.id="toast";t.setAttribute("role","status");document.body.append(t)}
+  t.textContent=text;t.classList.add("show");
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),1800);
+}
+function change(id,d){
+  cart[id]=(cart[id]||0)+d;if(cart[id]<=0)delete cart[id];renderCart();render();
+  if(d>0)toast("تمت إضافة "+findItem(id).name+" للطلب");
+}
 function renderCart(){
   let total=0,count=0;
   const rows=Object.entries(cart).map(([id,q])=>{
-    const {name,price}=find(id);total+=price*q;count+=q;
+    const {name,price}=findItem(id);total+=price*q;count+=q;
     const li=el("li"),box=el("span",null,"qty"),plus=btn("+",()=>change(id,1),"ghost"),minus=btn("−",()=>change(id,-1),"ghost");
     plus.setAttribute("aria-label","زوّد "+name);minus.setAttribute("aria-label","قلّل "+name);
     box.append(minus,el("span",q),plus);li.append(el("span",name),box);return li});
@@ -101,7 +134,7 @@ $("form").onsubmit=e=>{
   e.preventDefault();
   const ids=Object.keys(cart);
   if(!ids.length){$("status").textContent="الطلب فاضي. أضف منتج الأول.";return}
-  $("msg").value="طلب من: "+$("name").value+"\n"+ids.map(i=>"- "+find(i).name+" × "+cart[i]).join("\n")+"\nالإجمالي: "+$("total").textContent+" ج.م";
+  $("msg").value="طلب من: "+$("name").value+"\n"+ids.map(i=>"- "+findItem(i).name+" × "+cart[i]).join("\n")+"\nالإجمالي: "+$("total").textContent+" ج.م";
   $("msg").hidden=$("copy").hidden=false;
   $("status").textContent="الرسالة جاهزة. انسخها وابعتها على واتساب المكتبة.";
 };
