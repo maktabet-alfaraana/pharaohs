@@ -17,9 +17,11 @@ nav a{text-decoration:none}
 .hero .wrap{display:grid;grid-template-columns:1.3fr 1fr;gap:32px;align-items:center;padding-block:48px}
 .hero h1{font-size:clamp(2.2rem,7vw,3.6rem)}
 mark{background:none;color:var(--gold)}
-.label{background:var(--card);border:2px solid var(--gold-dark);border-radius:60px 60px 6px 6px;padding:28px 24px 16px}
-.label div{border-bottom:1px solid #2c4478;padding-block:6px}
-.label span{color:var(--muted);margin-inline-end:8px}
+.label{background:var(--card);border:2px solid var(--gold-dark);border-radius:60px 60px 10px 10px;padding:34px 22px 14px;display:grid;gap:12px}
+.label div{display:grid;grid-template-columns:44px 1fr;grid-template-areas:"i s" "i v";column-gap:14px;align-items:center;padding:10px 12px;border-radius:12px;background:rgba(231,189,90,.08)}
+.label b{grid-area:i;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:20px;background:var(--navy);border:1px solid var(--gold-dark)}
+.label span{grid-area:s;color:var(--muted);font-size:.85rem;margin:0}
+.label strong{grid-area:v;color:var(--gold);font-size:1.1rem}
 section{padding-block:40px}
 button,input,textarea,select{font:inherit}
 button,.btn{cursor:pointer;min-height:44px;border:2px solid var(--gold);background:var(--gold);color:var(--navy);font-weight:700;border-radius:4px;padding:6px 18px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
@@ -64,3 +66,31 @@ body.in-cat .hero,body.in-cat #services,body.in-cat #order,body.in-cat #contact,
 .toast.show{opacity:1;transform:none}
 .item .qty span{min-width:1.5ch;text-align:center;font-weight:700;color:var(--gold)}
 .item .qty span{min-width:1.5ch;text-align:center;font-weight:700;color:var(--gold)}
+/* ===== تحسينات ===== */
+button,.btn{border-radius:12px;background:linear-gradient(180deg,#f2cb6c,var(--gold-dark));border-color:transparent;box-shadow:0 3px 0 #8a6a1c,0 6px 14px rgba(0,0,0,.35);transition:transform .15s,box-shadow .15s}
+button:hover,.btn:hover{transform:translateY(-2px);box-shadow:0 5px 0 #8a6a1c,0 10px 18px rgba(0,0,0,.4)}
+button:active,.btn:active{transform:translateY(2px);box-shadow:0 1px 0 #8a6a1c}
+button.ghost{background:transparent;box-shadow:none;border:2px solid var(--gold);padding:6px 14px}
+button.ghost:hover{background:rgba(231,189,90,.15);box-shadow:none}
+#search{border-radius:999px;border:2px solid var(--gold-dark);padding:10px 52px 10px 18px;background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 24 24' fill='none' stroke='%23e7bd5a' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-4-4'/%3E%3C/svg%3E") no-repeat right 18px center;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+#search:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 4px rgba(231,189,90,.25)}
+.cats button{border-radius:50px 50px 14px 14px;background:linear-gradient(180deg,#1f3563,var(--card));box-shadow:0 4px 12px rgba(0,0,0,.35);font-weight:700}
+.cats button:hover{border-color:var(--gold);background:linear-gradient(180deg,#27427a,#1c3260)}
+.item{border-radius:16px;box-shadow:0 6px 16px rgba(0,0,0,.35);transition:transform .15s}
+.item:hover{transform:translateY(-3px)}
+.pic{border-radius:10px}
+.item strong{background:rgba(231,189,90,.14);border:1px solid var(--gold-dark);padding:2px 12px;border-radius:999px}
+select.opt{border-radius:10px;min-height:44px;margin:4px 0}
+.item strong{white-space:nowrap}
+.item .row{flex-wrap:wrap}
+.item .row>button,.item .qty{white-space:nowrap;padding-inline:14px}
+/* ===== هيدر الجوال ===== */
+@media (max-width:700px){
+  header.wrap{padding-block:4px;border-bottom:1px solid var(--gold-dark);box-shadow:0 6px 16px rgba(0,0,0,.35)}
+  nav{gap:0 10px;padding-block:0}
+  nav strong{order:1;flex:1;font-size:1.3rem;padding-block:10px}
+  nav a.btn{order:2;min-height:40px;padding:4px 16px;font-size:.95rem}
+  nav::before{content:"";order:3;flex-basis:100%;height:0}
+  nav a:not(.btn){order:4;flex:1;text-align:center;padding:8px 4px;font-size:.95rem;border-radius:999px;background:rgba(231,189,90,.08);margin-block:4px}
+  nav a:not(.btn)+a:not(.btn){margin-inline-start:6px}
+}
